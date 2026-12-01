@@ -176,6 +176,7 @@ table.lt tbody tr:hover td{background:var(--rw);color:inherit;border-color:var(-
 <input type="file" id="file" accept=".csv" class="hd">
 <div id="ov" class="hd"></div><div id="ts" class="hd"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -186,7 +187,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor
 const NAV=[['dash','home','Dashboard'],['leads','users','Leads'],['pipe','kan','Pipeline'],['cal','cal','Kalender'],['stat','chart','Statistik'],['fu','clock','Follow-up'],['help','help','Bantuan'],['set','gear','Pengaturan']];
 let S={rows:[],all:[],cols:[],st:null,fil:'Semua',q:'',pg:1,per:10,sort:null,dir:1,sel:new Set(),name:'',theme:'auto',f:{},pop:null,ev:[],lang:'id',pq:'',cs:null},P='dash',mode='in';
 try{const d=JSON.parse(localStorage.getItem('mycrm_v1')||'null');if(d)Object.assign(S,d,{sel:new Set(),fil:'Semua',q:'',pg:1,f:{},pop:null})}catch(e){}
-const save=()=>{try{localStorage.setItem('mycrm_v1',JSON.stringify({rows:S.rows,all:S.all,cols:S.cols,st:S.st,per:S.per,name:S.name,theme:S.theme,ev:S.ev,lang:S.lang}))}catch(e){toast('Penyimpanan browser penuh, perubahan tidak tersimpan')}};
+const save=()=>{try{localStorage.setItem('mycrm_v1',JSON.stringify({rows:S.rows,all:S.all,cols:S.cols,st:S.st,per:S.per,name:S.name,theme:S.theme,ev:S.ev,lang:S.lang}))}catch(e){toast('Penyimpanan browser penuh, perubahan tidak tersimpan')}window.sbSync&&window.sbSync()};
 let tt;function toast(m){const t=$('#ts');t.textContent=m;t.classList.remove('hd');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hd'),2600)}
 function modal(h){const o=$('#ov');o.innerHTML=`<div class="md">${h}</div>`;o.classList.remove('hd')}
 const closeM=()=>$('#ov').classList.add('hd');
@@ -206,7 +207,7 @@ $('#fg').onclick=()=>modal('<h3>Lupa kata sandi</h3><p>Reset kata sandi lewat em
 document.addEventListener('click',e=>{if(e.target.id==='mc')closeM();const o=e.target.closest('[data-o]');if(o)toast('Login '+o.dataset.o+' aktif setelah Supabase Auth dihubungkan')});
 $('#go').onclick=()=>{const e=$('#em').value.trim(),p=$('#pw').value;let r='';
  if(!/^\S+@\S+\.\S+$/.test(e))r='Masukkan email yang valid.';else if(p.length<6)r='Kata sandi minimal 6 karakter.';else if(mode==='up'&&p!==$('#pw2').value)r='Ulangi kata sandi dengan sama.';
- $('#err').textContent=r;if(r)return;S.name=(mode==='up'&&$('#nm').value.trim())||e.split('@')[0];save();enter()};
+ $('#err').textContent=r;if(r)return;window.sbLogin(e,p,mode)};
 $('#login').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 function enter(){$('#login').classList.add('hd');$('#app').classList.remove('hd');$('#avb').textContent=(S.name||'U')[0].toUpperCase();$('#un').textContent=S.name||'Pengguna';scrollTo(0,0);render()}
 function leave(){$('#app').classList.add('hd');$('#login').classList.remove('hd');$('#um').classList.add('hd')}
@@ -361,6 +362,47 @@ const obs=new MutationObserver(()=>{clearTimeout(ot);ot=setTimeout(tr,0)});
 function setLang(l){L=S.lang=l;document.documentElement.lang=l;save();if(!$('#app').classList.contains('hd'))render();tr()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLang(b.dataset.l)});
 document.documentElement.lang=L;tr();
+/* supabase */
+const SB=window.supabase.createClient('https://ydverzcofnydgozmtcaf.supabase.co','sb_publishable_34Qkoah8YVumpVXkW8UMkA_GeNDouqm');
+const STS=['new','contacted','qualified','won','lost','spam'];
+const MAPF=[['nama','full_name'],['telepon','phone_e164'],['email','email'],['model','vehicle_interest'],['sumber','first_source'],['status','crm_status'],['tipe','lead_type'],['bisnis','business'],['lokasi','location'],['status_asal','original_status']];
+let sbReady=false,sbSnap=new Map(),sbBusy=false,sbt;
+const sbPh=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('08'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d};
+const sbPay=r=>{const o={};MAPF.forEach(([k,c])=>{const v=String(r[k]==null?'':r[k]).trim();o[c]=v===''?null:v});o.phone_e164=sbPh(r.telepon)||null;o.email=o.email?o.email.toLowerCase():null;o.follow_up_at=r._fu?new Date(r._fu+'T'+(r._ftm||'09:00')).toISOString():null;o.follow_up_done=!!r._fd;return o};
+const sbKey=r=>JSON.stringify([sbPay(r),r._note||'']);
+async function sbPages(q){let a=[],f=0;for(;;){const{data,error}=await q().range(f,f+999);if(error)throw error;a=a.concat(data);if(data.length<1000)return a;f+=1000}}
+async function sbLoad(){
+ const L=await sbPages(()=>SB.from('customer_leads').select('*').order('created_at',{ascending:false}).order('id'));
+ const N=await sbPages(()=>SB.from('lead_notes').select('id,customer_id,note').order('created_at',{ascending:false}).order('id'));
+ const nm=new Map();N.forEach(n=>{if(!nm.has(n.customer_id))nm.set(n.customer_id,n)});
+ S.all=['nama','telepon','email','model','sumber','status','tanggal','tipe','bisnis','lokasi','status_asal'];S.cols=S.all.slice(0,7);S.st='status';S.f={};S.q='';S.sort=null;S.pg=1;
+ const sbp2=n=>String(n).padStart(2,'0');
+ S.rows=L.map((l,i)=>{const r={_id:i+1,_sid:l.id,tanggal:(l.created_at||'').slice(0,10)};MAPF.forEach(([k,c])=>r[k]=l[c]||'');
+  if(l.follow_up_at){const d=new Date(l.follow_up_at);r._fu=d.getFullYear()+'-'+sbp2(d.getMonth()+1)+'-'+sbp2(d.getDate());r._ftm=sbp2(d.getHours())+':'+sbp2(d.getMinutes())}else{r._fu='';r._ftm=''}
+  r._fd=!!l.follow_up_done;const n=nm.get(l.id);r._note=n?n.note:'';r._nid=n?n.id:null;return r});
+ sbSnap=new Map(S.rows.map(r=>[r._sid,sbKey(r)]));sbReady=true}
+window.sbSync=()=>{if(!sbReady)return;clearTimeout(sbt);sbt=setTimeout(sbRun,500)};
+async function sbRun(){if(sbBusy){sbt=setTimeout(sbRun,500);return}sbBusy=true;try{
+ const cur=new Set(S.rows.filter(r=>r._sid).map(r=>r._sid)),gone=[...snap.keys()].filter(k=>!cur.has(k));
+ if(gone.length>20){toast('Penghapusan massal diblokir, memuat ulang dari Supabase');await sbLoad();render();return}
+ for(const id of gone){const{error}=await SB.from('customer_leads').delete().eq('id',id);if(error)throw error;sbSnap.delete(id)}
+ for(const r of S.rows){const k=sbKey(r);if((r._sid&&sbSnap.get(r._sid)===k)||r._bk===k)continue;const o=sbPay(r);if(!o.crm_status)o.crm_status='new';
+  if(!STS.includes(o.crm_status)){r._bk=k;toast('Status harus salah satu: '+STS.join(', '));continue}
+  if(!o.full_name||o.full_name.length<2||!/^628\d{8,11}$/.test(o.phone_e164||'')){r._bk=k;toast('Nama (min 2 huruf) dan telepon (628…) wajib valid');continue}
+  if(r._sid){const{error}=await SB.from('customer_leads').update(o).eq('id',r._sid);if(error)throw error}
+  else{o.first_source=o.first_source||'my-crm';const{data,error}=await SB.from('customer_leads').insert(o).select('id').single();if(error)throw error;r._sid=data.id}
+  const t=(r._note||'').trim().slice(0,2000);
+  if(r._nid){if(t){const{error}=await SB.from('lead_notes').update({note:t}).eq('id',r._nid);if(error)throw error}}
+  else if(t){const{data,error}=await SB.from('lead_notes').insert({customer_id:r._sid,note:t}).select('id').single();if(error)throw error;r._nid=data.id}
+  sbSnap.set(r._sid,sbKey(r))}
+}catch(e){toast('Gagal sinkron: '+(e.message||e))}finally{sbBusy=false}}
+async function sbStart(e){S.name=e.split('@')[0];await sbLoad();if(!S.rows.length)toast('Tidak ada data. Pastikan akun terdaftar di admin_users.');enter()}
+window.sbLogin=async(e,p,m)=>{if(m==='up'){$('#err').textContent='Pendaftaran dinonaktifkan. Pakai akun admin Supabase.';return}
+ $('#go').disabled=true;try{const{error}=await SB.auth.signInWithPassword({email:e,password:p});if(error)throw error;await sbStart(e)}catch(x){$('#err').textContent=/invalid/i.test(x.message||'')?'Email atau kata sandi salah.':(x.message||'Gagal masuk')}finally{$('#go').disabled=false}};
+$('#lo').onclick=$('#u2').onclick=async()=>{sbReady=false;S.rows=[];S.all=[];S.cols=[];localStorage.removeItem('mycrm_v1');await SB.auth.signOut();leave()};
+A.imp=()=>toast('Impor CSV dinonaktifkan: data dimuat dari Supabase');
+A.clr=()=>toast('Hapus semua dinonaktifkan karena tersambung ke Supabase');
+SB.auth.getSession().then(async({data})=>{if(data.session)try{await sbStart(data.session.user.email)}catch(x){toast('Gagal memuat: '+(x.message||x))}});
 applyTheme();
 </script>
 </body>
