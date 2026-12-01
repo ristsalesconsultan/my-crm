@@ -218,6 +218,71 @@ table.lt tbody td{transition:background-color .15s,color .15s}
  .dqs:hover,.stc:hover,.bt:hover,.bm:hover,.ba:hover,.ib:hover,nav a:hover{transform:none!important}
 }
 </style>
+<style id="sx-css">
+/* ===== Statistik: kartu grafik ===== */
+@keyframes sxRing{from{stroke-dasharray:0 1000}}
+@keyframes sxClip{from{clip-path:inset(0 100% 0 0 round 9px)}}
+.sx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.sx-c{background:var(--rw);border:1px solid var(--ln);border-radius:16px;padding:18px;min-width:0}
+.sx-w8{grid-column:span 8}.sx-w4{grid-column:span 4}.sx-w6{grid-column:span 6}
+@media(max-width:1000px){.sx-w8,.sx-w4,.sx-w6{grid-column:span 12}}
+.sx-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.sx-h h3{margin:0;font-size:15px;font-weight:600;white-space:nowrap}
+.sx-w8 .sx-plot{height:270px}
+.sx-pill{font-size:11px;color:var(--mu);border:1px solid var(--ln);border-radius:8px;padding:4px 10px;background:var(--sf);white-space:nowrap}
+.sx-plot{position:relative;height:200px;margin-left:38px}
+.sx-y{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--ln)}
+.sx-y i{position:absolute;left:-38px;top:-8px;width:30px;text-align:right;font-style:normal;font-size:10.5px;color:var(--mu)}
+.sx-cols{position:absolute;inset:0;display:flex;align-items:flex-end}
+.sx-col{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;position:relative}
+.sx-col:hover{background:linear-gradient(transparent,rgba(108,76,245,.07))}
+.sx-bar{position:relative;width:56%;max-width:30px}
+.sx-bar:not(.st){height:100%}
+.sx-u{display:block;text-decoration:none;border-radius:7px 7px 0 0}
+.sx-bar>.sx-u{position:absolute;left:0;right:0;bottom:0}
+.sx-u.g{background:rgba(143,123,255,.28)}.sx-u.s{background:#6c4cf5}
+.sx-bar.st{display:flex;flex-direction:column-reverse;border-radius:7px 7px 0 0;overflow:hidden}
+.sx-bar.st i{display:block;flex:none}
+.sx-u.gb{width:34%;max-width:18px}
+.sx-x{display:flex;margin:8px 0 0 38px}
+.sx-x span{flex:1;min-width:0;text-align:center;font-size:10.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.sx-lg{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:var(--mu)}
+.sx-lg s,.sx-chip s{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;text-decoration:none}
+.sx-emp{color:var(--mu);font-size:12.5px;text-align:center;padding:36px 0}
+.sx-emp.ov{position:absolute;inset:0;padding:0;display:grid;place-items:center}
+.sx-note{margin-top:12px;font-size:11.5px;color:var(--mu)}
+/* cincin radial */
+.sx-rg{width:100%;max-width:210px;margin:0 auto}.sx-rg svg{display:block;width:100%;height:auto}
+.sx-trk{fill:none;stroke:var(--ln);opacity:.7}.sx-ring{fill:none;transition:stroke-width .2s}.sx-ring:hover{stroke-width:7.5}
+.sx-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.sx-chip{display:inline-flex;align-items:center;font-size:11px;border:1px solid var(--ln);border-radius:8px;padding:5px 9px;background:var(--sf);cursor:pointer;transition:background-color .15s,border-color .15s}
+.sx-chip:hover{border-color:var(--bl)}.sx-chip b{margin-left:7px;font-weight:600}
+/* jadwal follow-up */
+.sx-dcol{position:relative;flex:1;min-width:0;height:100%;display:flex;justify-content:center}
+.sx-band{position:absolute;top:0;bottom:0;width:22px;border-radius:11px;background:linear-gradient(transparent 10%,rgba(108,76,245,.16))}
+.sx-dt{position:absolute;width:14px;height:14px;margin:0 0 -7px -7px;border-radius:50%;background:#6c7bff;border:2px solid #fff;box-shadow:0 2px 8px rgba(108,76,245,.45);cursor:default;transition:transform .15s}
+.sx-dt:hover{transform:scale(1.25)}
+/* bar horizontal per model */
+.sx-hbs{display:grid;gap:12px}
+.sx-hr{display:flex}
+.sx-hb{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;height:34px;padding:0 12px;border-radius:9px;color:#fff;font-size:11.5px;transition:filter .15s}
+.sx-hr:hover .sx-hb{filter:brightness(1.1)}
+.sx-hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sx-hb b{font-weight:500;white-space:nowrap}
+/* tooltip */
+#sxt{position:fixed;left:0;top:0;z-index:55;pointer-events:none;background:#171b2b;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 12px;font-size:12px;min-width:140px;box-shadow:0 10px 28px rgba(0,0,0,.28);opacity:0;transition:opacity .12s}
+#sxt.on{opacity:1}
+#sxt .t{font-weight:600;margin-bottom:6px}
+#sxt .r{display:flex;align-items:center;gap:8px;margin-top:3px}
+#sxt .r s{width:8px;height:8px;border-radius:50%;flex:none;text-decoration:none}#sxt .r span{flex:1;opacity:.75}#sxt .r b{font-weight:600}
+/* animasi (aktif lewat .fx-go; ikut aturan reduced-motion) */
+.fx-go .sx-u{transform-origin:50% 100%;animation:fxBarY .7s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + var(--r,0ms) + 160ms + var(--el,0ms))}
+.fx-go .sx-u.s{animation-delay:calc(var(--d,0ms) + var(--r,0ms) + 300ms + var(--el,0ms))}
+.fx-go .sx-ring{animation:sxRing .95s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + 160ms + var(--r,0ms) + var(--el,0ms))}
+.fx-go .sx-dt{animation:fxPop .4s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + 300ms + var(--r,0ms) + var(--el,0ms))}
+.fx-go .sx-hb{animation:sxClip .8s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + 160ms + var(--r,0ms) + var(--el,0ms))}
+@media (hover:hover){.sx-c:hover{box-shadow:0 10px 26px rgba(0,0,0,.07)}}
+@media (prefers-reduced-motion:reduce){.fx-go .sx-u,.fx-go .sx-ring,.fx-go .sx-dt,.fx-go .sx-hb{animation:none!important}.sx-ring,.sx-dt,.sx-hb,.sx-chip,#sxt{transition:none!important}}
+</style>
 </head>
 <body>
 <section id="login">
@@ -374,9 +439,78 @@ en:[
 ['Data storage and security',`Data is stored in Supabase and synced automatically whenever you save a change. If a save-failed message appears, fix the data it mentions and save again; unsaved changes are lost when the page reloads. Run <b>Export CSV</b> regularly as a backup. Customer data is personal; do not share exported files carelessly.`],
 ['Common problems',`<b>CSV cannot be read:</b> make sure the first row has column names, values are comma-separated and the encoding is UTF-8. <b>Empty dashboard:</b> import data first. <b>No WhatsApp button:</b> a column named telepon, phone, hp or wa is needed. <b>Changes lost:</b> browser storage is full or in private mode. <b>Calendar has no events:</b> set a follow-up date in a lead or add an event.`]]};
 function help(){$('#pg').innerHTML=`<p class="sub">${L==='en'?'Complete guide to using My CRM.':'Panduan lengkap menggunakan My CRM.'}</p>`+HELP[L].map((h,i)=>`<details class="hp" ${i<1?'open':''}><summary>${h[0]}</summary><div>${h[1]}</div></details>`).join('')}
+/* ===== Statistik: dashboard grafik (hanya tampilan; membaca S.rows yang sudah dimuat) ===== */
+const SXC={new:'#4fc3ff',contacted:'#3b8cff',qualified:'#6c4cf5',won:'#12c8a0',lost:'#ff9a62',spam:'#8a93a6'},
+ SXL={new:'Baru',contacted:'Dihubungi',qualified:'Qualified',won:'Won',lost:'Lost',spam:'Spam'},
+ SXM=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],SXD=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],
+ SXP=['#2f7cff','#12a679','#6c4cf5','#f27b3d','#1d9bf0'];
+const sxEa=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),
+ sxTip=(t,r)=>`data-tip="${sxEa(JSON.stringify({t,r}))}"`,
+ sxN=n=>Number(n).toLocaleString('id-ID');
+function sxMonths(n){const now=new Date(),a=[];for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);a.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:SXM[d.getMonth()],y:d.getFullYear()})}return a}
+function sxTop(mx){const raw=Math.max(1,mx)/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=(mag>=10?[1,2,2.5,5,10]:[1,2,5,10]).map(m=>m*mag).find(s=>s>=raw);return{top:st*4,step:st}}
+const sxAxis=(step,fmt)=>[0,1,2,3,4].map(i=>`<div class="sx-y" style="bottom:${i*25}%"><i>${fmt?fmt(i):sxN(step*i)}</i></div>`).join('');
+const sxCard=(cls,t,pill,body)=>`<section class="sx-c ${cls}"><div class="sx-h"><h3>${t}</h3><span class="sx-pill">${pill}</span></div>${body}</section>`,
+ sxPlot=(axis,cols,labels)=>`<div class="sx-plot">${axis}<div class="sx-cols">${cols}</div></div><div class="sx-x">${labels.map(l=>`<span title="${esc(l)}">${esc(l)}</span>`).join('')}</div>`,
+ sxLeg=a=>`<div class="sx-lg">${a.map(([l,c])=>`<span><s style="background:${c}"></s>${l}</span>`).join('')}</div>`,
+ sxEmpty=t=>`<div class="sx-emp">${t||'Belum ada data'}</div>`,
+ sxBase=()=>S.rows.filter(r=>r.tanggal);
+
+function sxTotal(){
+ const ms=sxMonths(12),A={},W={};
+ S.rows.forEach(r=>{const k=String(r.tanggal||'').slice(0,7);if(!k)return;A[k]=(A[k]||0)+1;if(r.status==='won'||r.status==='qualified')W[k]=(W[k]||0)+1});
+ const a=ms.map(m=>A[m.k]||0),w=ms.map(m=>W[m.k]||0),{top,step}=sxTop(Math.max(...a));
+ const cols=ms.map((m,i)=>{const d=i&&a[i-1]?Math.round((a[i]-a[i-1])/a[i-1]*100):null;
+  const rows=[['Leads masuk',sxN(a[i]),'#8f7bff'],['Qualified + Won',sxN(w[i]),'#6c4cf5']];if(d!==null)rows.push(['Dari bulan lalu',(d>0?'+':'')+d+'%',d>=0?'#1fd6a0':'#ff7a7a']);
+  return `<div class="sx-col" ${sxTip(m.l+' '+m.y,rows)} style="--r:${i*45}ms"><div class="sx-bar"><u class="sx-u g" style="height:${a[i]/top*100}%"></u><u class="sx-u s" style="height:${w[i]/top*100}%"></u></div></div>`}).join('');
+ return sxCard('sx-w8','Total Leads Masuk','12 bulan terakhir',sxPlot(sxAxis(step),cols,ms.map(m=>m.l))+sxLeg([['Leads masuk','#8f7bff'],['Qualified + Won','#6c4cf5']]))}
+
+function sxRings(){
+ const m=sts(),ent=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5);if(!ent.length)return sxCard('sx-w4','Distribusi status','Antar status',sxEmpty());
+ const mx=ent[0][1],tot=Object.values(m).reduce((s,v)=>s+v,0),R=[44,36,28,20,12],SW=6.5;
+ const rings=ent.map(([k,v],i)=>{const r=R[i],C=2*Math.PI*r,L=Math.max(.04,Math.min(.86,v/mx*.86))*C,c=SXC[k]||'#8a93a6';
+  return `<circle class="sx-trk" cx="50" cy="50" r="${r}" stroke-width="${SW}"/><circle class="sx-ring" cx="50" cy="50" r="${r}" stroke-width="${SW}" stroke="${c}" stroke-linecap="round" stroke-dasharray="${L.toFixed(2)} ${(C-L).toFixed(2)}" transform="rotate(-90 50 50)" style="--r:${i*110}ms" ${sxTip(SXL[k]||k,[['Leads',sxN(v),c],['Porsi',Math.round(v/tot*100)+'%',c]])}/>`}).join('');
+ const chips=ent.map(([k,v])=>`<span class="sx-chip" data-a="gl" data-v="${esc(k)}"><s style="background:${SXC[k]||'#8a93a6'}"></s>${esc(SXL[k]||k)}<b>${sxN(v)}</b></span>`).join('');
+ return sxCard('sx-w4','Distribusi status','Antar status',`<div class="sx-rg" role="img" aria-label="Distribusi status leads"><svg viewBox="0 0 100 100">${rings}</svg></div><div class="sx-chips">${chips}</div>`)}
+
+function sxStack(){
+ const ms=sxMonths(7),G=[['Baru','#4fc3ff',['new']],['Dihubungi','#3b8cff',['contacted']],['Qualified + Won','#6c4cf5',['qualified','won']],['Lost + Spam','#ff9a62',['lost','spam']]],
+  cnt=ms.map(()=>G.map(()=>0)),ix=Object.fromEntries(ms.map((m,i)=>[m.k,i]));
+ S.rows.forEach(r=>{const i=ix[String(r.tanggal||'').slice(0,7)];if(i==null)return;const g=G.findIndex(x=>x[2].includes(r.status));if(g>=0)cnt[i][g]++});
+ const tots=cnt.map(c=>c.reduce((s,v)=>s+v,0)),{top,step}=sxTop(Math.max(...tots));
+ const cols=ms.map((m,i)=>{const t=tots[i];
+  const segs=G.map((g,gi)=>cnt[i][gi]?`<i style="height:${cnt[i][gi]/t*100}%;background:${g[1]}"></i>`:'').join('');
+  return `<div class="sx-col" ${sxTip(m.l+' '+m.y,G.map((g,gi)=>[g[0],sxN(cnt[i][gi]),g[1]]).concat([['Total',sxN(t),'#fff']]))} style="--r:${i*50}ms"><div class="sx-bar sx-u st" style="height:${t/top*100}%">${segs}</div></div>`}).join('');
+ return sxCard('sx-w6','Ringkasan Status','7 bulan terakhir',sxPlot(sxAxis(step),cols,ms.map(m=>m.l))+sxLeg(G.map(g=>[g[0],g[1]])))}
+
+function sxSource(){
+ const M={};S.rows.forEach(r=>{const k=String(r.sumber||'').trim()||'Tanpa sumber',o=M[k]||(M[k]={a:0,w:0});o.a++;if(r.status==='won'||r.status==='qualified')o.w++});
+ const ent=Object.entries(M).sort((a,b)=>b[1].a-a[1].a).slice(0,5);if(!ent.length)return sxCard('sx-w6','Leads per Sumber','5 sumber teratas',sxEmpty());
+ const{top,step}=sxTop(ent[0][1].a);
+ const cols=ent.map(([k,o],i)=>`<div class="sx-col" ${sxTip(k,[['Leads',sxN(o.a),'#4fc3ff'],['Qualified + Won',sxN(o.w),'#6c4cf5']])} style="--r:${i*60}ms"><div class="sx-u gb" style="height:${o.a/top*100}%;background:#4fc3ff"></div><div class="sx-u gb" style="height:${o.w/top*100}%;background:#6c4cf5"></div></div>`).join('');
+ return sxCard('sx-w6','Leads per Sumber','5 sumber teratas',sxPlot(sxAxis(step),cols,ent.map(e=>e[0]))+sxLeg([['Leads','#4fc3ff'],['Qualified + Won','#6c4cf5']]))}
+
+function sxSched(){
+ const t0=today(),end=ad(t0,6),days=[...Array(7)].map((_,i)=>ad(t0,i)),od=S.rows.filter(r=>r._fu&&!r._fd&&r._fu<t0).length,
+  L=S.rows.filter(r=>r._fu&&!r._fd&&r._fu>=t0&&r._fu<=end);
+ let lo=8,hi=18;L.forEach(r=>{const h=tm(r._ftm)/60;lo=Math.min(lo,Math.floor(h));hi=Math.max(hi,Math.ceil(h))});
+ const stp=Math.max(1,Math.ceil((hi-lo)/4));hi=lo+stp*4;if(hi>24){hi=24;lo=Math.max(0,hi-stp*4)}
+ const axis=sxAxis(0,i=>String(lo+stp*i).padStart(2,'0')+':00');
+ const cols=days.map((d,di)=>{const items=L.filter(r=>r._fu===d).sort((a,b)=>tm(a._ftm)-tm(b._ftm)),seen={};
+  const dots=items.map(r=>{const mn=tm(r._ftm),y=Math.max(0,Math.min(100,(mn/60-lo)/(hi-lo)*100)),b=Math.round(mn/30),n=seen[b]=(seen[b]||0)+1,off=(n-1)*15;
+   return `<i class="sx-dt" ${sxTip(r.nama||'(tanpa nama)',[['Follow-up',d.slice(8)+'/'+d.slice(5,7)+' '+hm(mn),'#6c4cf5']])} style="left:calc(50% + ${off}px);bottom:${y}%;--r:${di*60}ms"></i>`}).join('');
+  return `<div class="sx-dcol">${items.length?'<i class="sx-band"></i>':''}${dots}</div>`}).join('');
+ const labels=days.map(d=>SXD[pd(d).getDay()]+' '+(+d.slice(8)));
+ return sxCard('sx-w6','Jadwal Follow-up','7 hari ke depan',`<div class="sx-plot">${axis}<div class="sx-cols">${cols}</div>${L.length?'':`<div class="sx-emp ov">Belum ada follow-up dalam 7 hari ke depan</div>`}</div><div class="sx-x">${labels.map(l=>`<span>${l}</span>`).join('')}</div><div class="sx-note">${L.length} dijadwalkan · ${od} terlambat</div>`)}
+
+function sxModel(){
+ const M={};S.rows.forEach(r=>{const k=String(r.model||'').trim();if(k)M[k]=(M[k]||0)+1});
+ const ent=Object.entries(M).sort((a,b)=>b[1]-a[1]).slice(0,5);if(!ent.length)return sxCard('sx-w6','Leads per Model','5 model teratas',sxEmpty());
+ const tot=Object.values(M).reduce((s,v)=>s+v,0),mx=ent[0][1];
+ return sxCard('sx-w6','Leads per Model','5 model teratas',`<div class="sx-hbs">${ent.map(([k,v],i)=>`<div class="sx-hr" ${sxTip(k,[['Leads',sxN(v),SXP[i%5]],['Porsi',Math.round(v/tot*100)+'%',SXP[i%5]]])}><div class="sx-hb" style="width:${Math.max(v/mx*100,46)}%;background:${SXP[i%5]};--r:${i*70}ms"><span>${esc(k)}</span><b>${sxN(v)} leads</b></div></div>`).join('')}</div>`)}
+
 function stat(){const pg=$('#pg');if(!S.rows.length){pg.innerHTML=empty();return}
- const sc=fc(/(source|sumber)/i),mc=fc(/(model|produk|product|car|mobil)/i),mm=mon();
- pg.innerHTML=`<p class="sub">Distribusi ${S.rows.length.toLocaleString('id-ID')} leads berdasarkan kolom yang tersedia.</p><div class="g2">${S.st?bars('Per status',sts(),1):''}${sc?bars('Per sumber ('+sc+')',cnt(sc)):''}${mc?bars('Per model ('+mc+')',cnt(mc)):''}${Object.keys(mm).length?bars('Per bulan',Object.fromEntries(Object.entries(mm).sort().slice(-8))):''}</div>`}
+ pg.innerHTML=`<p class="sub">Distribusi ${S.rows.length.toLocaleString('id-ID')} leads berdasarkan kolom yang tersedia.</p><div class="sx">${sxTotal()}${sxRings()}${sxStack()}${sxSource()}${sxSched()}${sxModel()}</div>`}
 function fu(){const pg=$('#pg'),t=today(),L=S.rows.filter(r=>r._fu).sort((a,b)=>a._fu.localeCompare(b._fu));
  if(!L.length){pg.innerHTML=`<div class="emp"><b>Belum ada jadwal follow-up</b>Buka sebuah lead lalu isi tanggal follow-up.<br><button class="bt" data-a="go" data-v="leads">Buka Leads</button></div>`;return}
  const sec=(t2,a)=>a.length?`<h3 class="s">${t2} (${a.length})</h3>`+a.map(r=>`<div class="fr"><div><b>${esc(r[nameC()])}</b><small>${esc(r._fu)} ${r._note?'· '+esc(r._note.slice(0,70)):''}</small></div><button class="bt g" data-a="open" data-v="${r._id}">Buka</button>${r._fd?`<button class="bt g" data-a="undo" data-v="${r._id}">Batalkan</button>`:`<button class="bt" data-a="done" data-v="${r._id}">Selesai</button>`}</div>`).join(''):'';
@@ -562,7 +696,8 @@ document.addEventListener('input',e=>{if(e.target.id!=='pfq')return;const q=e.ta
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pg=document.getElementById('pg');if(!pg)return;
 let lastKey=null,t0=0,tok=0,clean;
-[['Tren leads','Leads trend'],['Distribusi status','Status distribution']].forEach(([a,b])=>{if(!(a in D))D[a]=b});
+[['Tren leads','Leads trend'],['Distribusi status','Status distribution'],['Total Leads Masuk','Total Leads Received'],['12 bulan terakhir','Last 12 months'],['7 bulan terakhir','Last 7 months'],['7 hari ke depan','Next 7 days'],['5 sumber teratas','Top 5 sources'],['5 model teratas','Top 5 models'],['Antar status','Across statuses'],['Ringkasan Status','Status Overview'],['Leads per Sumber','Leads by Source'],['Jadwal Follow-up','Follow-up Schedule'],['Leads per Model','Leads by Model'],['Leads masuk','Leads received'],['Dari bulan lalu','From last month'],['Baru','New'],['Dihubungi','Contacted'],['Lost + Spam','Lost + Spam'],['Belum ada data','No data yet'],['Tanpa sumber','No source'],['Belum ada follow-up dalam 7 hari ke depan','No follow-ups in the next 7 days'],['Porsi','Share'],['Follow-up','Follow-up'],['Leads','Leads']].forEach(([a,b])=>{if(!(a in D))D[a]=b});
+RX.push([/^(\d+) dijadwalkan · (\d+) terlambat$/,'$1 scheduled · $2 overdue']);
 
 /* ---------- hitung-naik angka (pembaruan teks dibatasi ~30fps & hanya saat angka berubah) ---------- */
 const NUM=/^\d{1,3}(?:\.\d{3})+$|^\d+$/,CNT='.dqs b,.stc b,.pfm b,.kb2,.fx-dn-c b';
@@ -613,7 +748,7 @@ function extras(){
  try{dg.insertAdjacentHTML('afterend',`<div class="dg fx-xt">${lineCard()}${donutCard()}</div>`)}catch(e){}}
 
 /* ---------- orkestrasi: dijalankan setiap #pg diganti isinya ---------- */
-const SEL='.dq>*,.dsh>.dc,.dg>.dc,.stats>*,.g2>.bx,.kb>.kcol,.pfh,.pfm,.pc,.fr,.emp';
+const SEL='.sx>.sx-c,.dq>*,.dsh>.dc,.dg>.dc,.stats>*,.g2>.bx,.kb>.kcol,.pfh,.pfm,.pc,.fr,.emp';
 function run(){
  const key=P+(P==='prof'?':'+S.pft+':'+S.pf:''),now=performance.now(),fresh=key!==lastKey,cont=!fresh&&now-t0<1300;
  clearTimeout(clean);pg.classList.remove('fx-go');tok++;
@@ -632,6 +767,21 @@ function run(){
  if(fresh)counters([...pg.querySelectorAll(CNT)])}
 new MutationObserver(run).observe(pg,{childList:true});
 ['lo','u2'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{lastKey=null})});
+
+
+/* ---------- tooltip grafik Statistik (mengikuti kursor; data dari atribut data-tip) ---------- */
+(()=>{let el=null,raf=0,px=0,py=0;
+ const get=()=>el||(el=document.body.appendChild(Object.assign(document.createElement('div'),{id:'sxt',role:'tooltip'})));
+ const hide=()=>{if(el)el.classList.remove('on')};
+ const place=()=>{raf=0;if(!el)return;const w=el.offsetWidth,h=el.offsetHeight;let x=px+14,y=py-h-12;if(x+w>innerWidth-8)x=px-w-14;if(x<8)x=8;if(y<8)y=py+18;el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`};
+ pg.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(!t){hide();return}
+  let d;try{d=JSON.parse(t.dataset.tip)}catch(_){return}
+  const x=get();x.innerHTML=`<div class="t">${esc(d.t)}</div>`+d.r.map(([l,v,c])=>`<div class="r"><s style="background:${esc(c)}"></s><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
+  px=e.clientX;py=e.clientY;place();x.classList.add('on')});
+ pg.addEventListener('mousemove',e=>{if(!el||!el.classList.contains('on'))return;px=e.clientX;py=e.clientY;if(!raf)raf=requestAnimationFrame(place)});
+ pg.addEventListener('mouseleave',hide);addEventListener('scroll',hide,true);
+ new MutationObserver(hide).observe(pg,{childList:true});
+})();
 
 /* ---------- skeleton saat memuat data dari Supabase ---------- */
 function skHtml(){const nav='<span class="sk sk-nav"></span>'.repeat(9),kp='<span class="sk" style="height:112px;border-radius:28px"></span>'.repeat(6);
