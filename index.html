@@ -138,6 +138,86 @@ table.lt tbody tr:hover td{background:var(--rw);color:inherit;border-color:var(-
 .hp{background:var(--rw);border:1px solid var(--ln);border-radius:12px;margin-bottom:8px}.hp summary{padding:13px 16px;cursor:pointer;font-weight:600}.hp div{padding:0 16px 14px;color:var(--mu);line-height:1.6;font-size:13px}.hp div b{color:var(--tx)}
 @media(max-width:900px){.cl{grid-template-columns:1fr}}
 </style>
+<style id="fx-css">
+/* ===== FX: animasi & skeleton (hanya tampilan). Hanya memakai transform/opacity. ===== */
+:root{--fx-ease:cubic-bezier(.22,.8,.24,1)}
+@keyframes fxRise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fxFade{from{opacity:0}}
+@keyframes fxBarY{from{transform:scaleY(0)}}
+@keyframes fxBarX{from{transform:scaleX(0)}}
+@keyframes fxDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fxPop{from{opacity:0;transform:scale(.3)}}
+@keyframes fxArc{from{stroke-dasharray:0 100}}
+@keyframes fxShim{to{transform:translateX(100%)}}
+
+/* masuk bertahap */
+.fx-go .fx-rv{animation:fxRise .42s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + var(--el,0ms))}
+.fx-go .fx-rv-s{animation:fxFade .35s ease-out backwards;animation-delay:calc(var(--d,0ms) + var(--el,0ms))}
+/* bar chart (dashboard) & bar horizontal (statistik, kelengkapan profil) */
+.fx-go .dm u{transform-origin:50% 100%;animation:fxBarY .7s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + var(--r,0ms) + 160ms + var(--el,0ms))}
+.fx-go .br i u,.fx-go .pgb i u{transform-origin:0 50%;animation:fxBarX .7s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + var(--r,0ms) + 160ms + var(--el,0ms))}
+/* line chart */
+.fx-lc{display:block;width:100%;height:auto;overflow:visible}
+.fx-gl{stroke:var(--ln);stroke-width:1;fill:none}
+.fx-tx{fill:var(--mu);font-size:11px;font-family:inherit}
+.fx-line{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.fx-line.l1{stroke:var(--bl)}.fx-line.l2{stroke:#34b37a}
+.fx-dot{stroke:var(--sf);stroke-width:1.5;transform-box:fill-box;transform-origin:center;transition:r .15s}
+.fx-dot.l1{fill:var(--bl)}.fx-dot.l2{fill:#34b37a}
+.fx-dot:hover{r:5.5}
+.fx-go .fx-line{animation:fxDraw 1s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + 200ms + var(--el,0ms))}
+.fx-go .fx-line.l2{animation-delay:calc(var(--d,0ms) + 340ms + var(--el,0ms))}
+.fx-go .fx-area{animation:fxFade .8s ease-out backwards;animation-delay:calc(var(--d,0ms) + 700ms + var(--el,0ms))}
+.fx-go .fx-dot{animation:fxPop .35s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + 500ms + var(--r,0ms) + var(--el,0ms))}
+/* donut */
+.fx-dnw{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fx-dn{position:relative;width:150px;height:150px;flex:none}
+.fx-dn svg{width:100%;height:100%;display:block}
+.fx-trk{fill:none;stroke:var(--rw);stroke-width:5}
+.fx-arc{fill:none;stroke-width:5;transition:stroke-width .2s}
+.fx-arc:hover{stroke-width:6}
+.fx-go .fx-arc{animation:fxArc .9s var(--fx-ease) backwards;animation-delay:calc(var(--d,0ms) + 200ms + var(--r,0ms) + var(--el,0ms))}
+.fx-dn-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.fx-dn-c b{font-size:24px;font-weight:600}.fx-dn-c span{font-size:11px;color:var(--mu)}
+.fx-lg{flex:1;min-width:150px}
+.fx-lg .dr s{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;text-decoration:none}
+
+/* hover halus (hanya perangkat dengan hover) */
+.bt,.bm,.ib,.ba,.kx,.seg button,nav a,.dqs,.stc,.dc,.bx,.pc,.kc,.dr,.br{transition:transform .18s var(--fx-ease),box-shadow .2s var(--fx-ease),background-color .15s,border-color .15s,color .15s,opacity .15s}
+table.lt tbody td{transition:background-color .15s,color .15s}
+@media (hover:hover){
+ .dqs:hover,.stc:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.10)}
+ .dc:hover,.bx:hover,.pc:hover{box-shadow:0 10px 26px rgba(0,0,0,.07)}
+ .kc:hover{box-shadow:0 6px 16px rgba(0,0,0,.10)}
+ .bt:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,123,234,.28)}
+ .bt.g:not(:disabled):hover{background:var(--bs);box-shadow:none}
+ .bt.r:not(:disabled):hover{box-shadow:0 5px 14px rgba(217,83,79,.3)}
+ .bm:hover,.ba:hover,.ib:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.10)}
+ nav a:not(.on):hover{background:var(--sf);transform:translateX(2px)}
+ .dr:hover{background:var(--rw)}
+}
+.bt:not(:disabled):active,.bm:active,.ib:active,.ba:active,.dqs:active,.stc:active{transform:scale(.97);transition-duration:.08s}
+
+/* skeleton saat memuat data Supabase */
+#skl{position:fixed;inset:0;z-index:45;padding:16px;background:linear-gradient(160deg,var(--bg),var(--bg2));overflow:hidden;transition:opacity .28s ease}
+#skl.out{opacity:0;pointer-events:none}
+#skl .shell{min-height:calc(100vh - 32px)}
+.sk{position:relative;overflow:hidden;display:block;background:var(--rw);border:1px solid var(--ln);border-radius:14px}
+.sk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--pl),transparent);animation:fxShim 1.3s linear infinite}
+#skl aside .sk{background:var(--pl);border-color:transparent}
+.sk-nav{height:44px;margin:0 14px 8px 0;border-radius:24px}
+.sk-k{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.sk-g{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:900px){.sk-k{grid-template-columns:repeat(3,minmax(0,1fr))}.sk-g{grid-template-columns:1fr}}
+@media(max-width:760px){#skl{padding:0}#skl .shell{border-radius:0;min-height:100vh}#skl aside{width:84px}#skl .sk-nav{width:48px;height:48px;border-radius:50%;margin:0 0 8px 4px}#skl .top .sk:last-child{display:none}}
+
+/* hormati prefers-reduced-motion */
+@media (prefers-reduced-motion:reduce){
+ .fx-go .fx-rv,.fx-go .fx-rv-s,.fx-go .dm u,.fx-go .br i u,.fx-go .pgb i u,.fx-go .fx-line,.fx-go .fx-area,.fx-go .fx-dot,.fx-go .fx-arc,.sk:after{animation:none!important}
+ .bt,.bm,.ib,.ba,.kx,.seg button,nav a,.dqs,.stc,.dc,.bx,.pc,.kc,.dr,.br,.fx-dot,.fx-arc,#skl{transition:none!important}
+ .dqs:hover,.stc:hover,.bt:hover,.bm:hover,.ba:hover,.ib:hover,nav a:hover{transform:none!important}
+}
+</style>
 </head>
 <body>
 <section id="login">
@@ -474,6 +554,99 @@ A.pfo=t=>{const r=S.rows.find(x=>x._id===+t.dataset.v);if(r)delete PC[r._sid];S.
 A.pft=t=>{S.pft=t.dataset.v;prof()};
 document.addEventListener('input',e=>{if(e.target.id!=='pfq')return;const q=e.target.value.trim().toLowerCase(),b=$('#pfr');if(!q){b.innerHTML='';return}
  b.innerHTML=S.rows.filter(r=>String(r.nama||'').toLowerCase().includes(q)||String(r.telepon||'').includes(q)).slice(0,8).map(r=>`<div class="dr" data-a="pfo" data-v="${r._id}"><span>${esc(r.nama)}<small>${esc(r.telepon||'')}</small></span></div>`).join('')||'<div class="dr" style="cursor:default"><span>Tidak ditemukan</span></div>'});
+/* ===== FX: animasi UI & skeleton =====
+   Hanya lapisan tampilan: membaca DOM/data yang sudah dirender dan menambahkan kelas CSS,
+   kartu grafik tambahan (tren & donut), hitung-naik angka, serta skeleton saat memuat.
+   Tidak mengubah query Supabase, autentikasi, logika bisnis, atau form. */
+(()=>{
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pg=document.getElementById('pg');if(!pg)return;
+let lastKey=null,t0=0,tok=0,clean;
+[['Tren leads','Leads trend'],['Distribusi status','Status distribution']].forEach(([a,b])=>{if(!(a in D))D[a]=b});
+
+/* ---------- hitung-naik angka (pembaruan teks dibatasi ~30fps & hanya saat angka berubah) ---------- */
+const NUM=/^\d{1,3}(?:\.\d{3})+$|^\d+$/,CNT='.dqs b,.stc b,.pfm b,.kb2,.fx-dn-c b';
+function counters(els){
+ const list=[];
+ els.forEach((el,i)=>{const n=el.firstChild;if(!n||n.nodeType!==3)return;const t=n.nodeValue.trim();if(!NUM.test(t))return;
+  const v=+t.replace(/\./g,'');if(v<1)return;list.push({n,t,v,d:Math.min(i,9)*45,dur:650+Math.min(450,String(v).length*150),last:-1});n.nodeValue='0'});
+ if(!list.length)return;
+ const my=++tok,s=performance.now();let lw=0;
+ const step=now=>{if(my!==tok)return;let live=false;const e=now-s,w=now-lw>=32;
+  for(const c of list){if(!c.n.isConnected||c.last===-2)continue;
+   const p=Math.min(1,Math.max(0,(e-c.d)/c.dur));
+   if(p>=1){c.n.nodeValue=c.t;c.last=-2;continue}
+   live=true;if(!w)continue;
+   const x=Math.round(c.v*(1-Math.pow(1-p,3)));if(x!==c.last){c.last=x;c.n.nodeValue=x.toLocaleString('id-ID')}}
+  if(w)lw=now;if(live)requestAnimationFrame(step)};
+ requestAnimationFrame(step)}
+
+/* ---------- kartu tambahan di dashboard: grafik garis & donut (data dibaca dari S.rows) ---------- */
+const LB={new:'Baru',contacted:'Dihubungi',qualified:'Qualified',won:'Won',lost:'Lost',spam:'Spam'},
+ CL={new:'#3b9be6',contacted:'#f08c3c',qualified:'#9b5de5',won:'#34b37a',lost:'#e0568a',spam:'#7b8591'};
+const smooth=p=>{let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);
+ for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],dx=(b[0]-a[0])/2.2;d+=` C${(a[0]+dx).toFixed(1)} ${a[1].toFixed(1)} ${(b[0]-dx).toFixed(1)} ${b[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`}return d};
+function lineCard(){
+ const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],now=new Date(),ms=[];
+ for(let i=7;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push([d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),MN[d.getMonth()]])}
+ const A={},B={};S.rows.forEach(r=>{const k=String(r.tanggal||'').slice(0,7);if(!k)return;A[k]=(A[k]||0)+1;if(r.status==='won'||r.status==='qualified')B[k]=(B[k]||0)+1});
+ const a=ms.map(([k])=>A[k]||0),b=ms.map(([k])=>B[k]||0),top=Math.ceil(Math.max(4,...a,...b)/4)*4;
+ const W=560,H=210,pl=34,pr=14,pt=14,pb=30,iw=W-pl-pr,ih=H-pt-pb,X=i=>pl+i*iw/7,Y=v=>pt+ih-v/top*ih;
+ const p1=a.map((v,i)=>[X(i),Y(v)]),p2=b.map((v,i)=>[X(i),Y(v)]);
+ let g='';for(let i=0;i<=4;i++){const y=pt+ih*i/4;g+=`<path class="fx-gl" d="M${pl} ${y}H${W-pr}"/><text class="fx-tx" x="${pl-8}" y="${y+4}" text-anchor="end">${Math.round(top*(4-i)/4)}</text>`}
+ const lab=ms.map(([,l],i)=>`<text class="fx-tx" x="${X(i)}" y="${H-8}" text-anchor="middle">${l}</text>`).join('');
+ const dots=(p,c,v,r)=>p.map((q,i)=>`<circle class="fx-dot ${c}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r}" style="--r:${i*60}ms"><title>${ms[i][1]}: ${a[i]} leads, ${b[i]} qualified/won</title></circle>`).join('');
+ return `<div class="dc"><div class="dhd"><h3>Tren leads</h3><span class="lgd"><s style="background:var(--bl)"></s>Leads masuk<s style="background:#34b37a"></s>Qualified + Won</span></div>
+ <svg class="fx-lc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren leads 8 bulan terakhir"><defs><linearGradient id="fxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bl);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--bl);stop-opacity:0"/></linearGradient></defs>
+ ${g}${lab}<path class="fx-area" fill="url(#fxg)" d="${smooth(p1)} L${X(7)} ${Y(0)} L${X(0)} ${Y(0)}Z"/>
+ <path class="fx-line l2" pathLength="1" d="${smooth(p2)}"/><path class="fx-line l1" pathLength="1" d="${smooth(p1)}"/>${dots(p2,'l2',b,3)}${dots(p1,'l1',a,3.6)}</svg></div>`}
+function donutCard(){
+ const m=sts(),ord=[...Object.keys(LB),...Object.keys(m).filter(k=>!(k in LB))],ent=ord.filter(k=>m[k]).map(k=>[k,m[k]]),tot=ent.reduce((s,x)=>s+x[1],0);
+ if(!tot)return '';
+ let acc=0;
+ const arcs=ent.map(([k,v],i)=>{const l=v/tot*100,gap=ent.length>1?Math.min(1.2,l*.3):0,len=Math.max(.01,l-gap),c=CL[k]||'#7b8591';
+  const h=`<circle class="fx-arc" cx="21" cy="21" r="15.9155" stroke="${c}" stroke-dasharray="${len.toFixed(2)} ${(100-len).toFixed(2)}" stroke-dashoffset="${(-(acc+gap/2)).toFixed(2)}" style="--r:${i*90}ms"><title>${esc(LB[k]||k)}: ${v}</title></circle>`;acc+=l;return h}).join('');
+ const lg=ent.map(([k,v])=>`<div class="dr" data-a="gl" data-v="${esc(k)}"><span><s style="background:${CL[k]||'#7b8591'}"></s>${esc(LB[k]||k)}</span><span class="pill">${v.toLocaleString('id-ID')} · ${Math.round(v/tot*100)}%</span></div>`).join('');
+ return `<div class="dc"><div class="dhd"><h3>Distribusi status</h3></div><div class="fx-dnw"><div class="fx-dn"><svg viewBox="0 0 42 42" role="img" aria-label="Distribusi status leads"><g transform="rotate(-90 21 21)"><circle class="fx-trk" cx="21" cy="21" r="15.9155"/>${arcs}</g></svg><div class="fx-dn-c"><b>${tot.toLocaleString('id-ID')}</b><span>Total leads</span></div></div><div class="fx-lg">${lg}</div></div></div>`}
+function extras(){
+ const dg=pg.querySelector('.dsh>.dg');if(!dg||pg.querySelector('.fx-xt'))return;
+ try{dg.insertAdjacentHTML('afterend',`<div class="dg fx-xt">${lineCard()}${donutCard()}</div>`)}catch(e){}}
+
+/* ---------- orkestrasi: dijalankan setiap #pg diganti isinya ---------- */
+const SEL='.dq>*,.dsh>.dc,.dg>.dc,.stats>*,.g2>.bx,.kb>.kcol,.pfh,.pfm,.pc,.fr,.emp';
+function run(){
+ const key=P+(P==='prof'?':'+S.pft+':'+S.pf:''),now=performance.now(),fresh=key!==lastKey,cont=!fresh&&now-t0<1300;
+ clearTimeout(clean);pg.classList.remove('fx-go');tok++;
+ if(P==='dash')extras();
+ if(RM()){lastKey=key;return}          // reduced motion: tampil langsung tanpa animasi
+ if(!fresh&&!cont)return;              // render ulang di halaman yang sama (filter, simpan, dst.): tanpa animasi
+ if(fresh){t0=now;lastKey=key}
+ pg.style.setProperty('--el',(-Math.round(cont?now-t0:0))+'ms');
+ let T=[...pg.querySelectorAll(SEL)];if(!T.length)T=[...pg.children];
+ T.slice(0,24).forEach((e,i)=>{e.style.setProperty('--d',Math.min(i,9)*45+'ms');e.classList.add('fx-rv')});
+ pg.querySelectorAll('.dch .dm').forEach((e,i)=>e.style.setProperty('--r',i*40+'ms'));
+ pg.querySelectorAll('.bx,.pc').forEach(c=>c.querySelectorAll('.br,.pgb').forEach((e,i)=>e.style.setProperty('--r',Math.min(i,8)*50+'ms')));
+ [...pg.querySelectorAll('table.lt tbody tr')].slice(0,10).forEach((e,i)=>{e.style.setProperty('--d',120+i*30+'ms');e.classList.add('fx-rv-s')});
+ pg.classList.add('fx-go');
+ clean=setTimeout(()=>pg.classList.remove('fx-go'),2400);
+ if(fresh)counters([...pg.querySelectorAll(CNT)])}
+new MutationObserver(run).observe(pg,{childList:true});
+['lo','u2'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{lastKey=null})});
+
+/* ---------- skeleton saat memuat data dari Supabase ---------- */
+function skHtml(){const nav='<span class="sk sk-nav"></span>'.repeat(9),kp='<span class="sk" style="height:112px;border-radius:28px"></span>'.repeat(6);
+ return `<div id="skl" role="status" aria-live="polite" aria-label="Memuat data"><div class="shell"><aside><div class="top"><span class="sk" style="width:42px;height:42px;border-radius:50%"></span><span class="sk" style="height:16px;width:80px"></span></div>${nav}</aside><main><span class="sk" style="height:28px;width:180px;margin-bottom:18px"></span><div class="sk-k">${kp}</div><div class="sk-g"><span class="sk" style="height:250px;border-radius:28px"></span><span class="sk" style="height:250px;border-radius:28px"></span></div><span class="sk" style="height:200px;border-radius:28px"></span></main></div></div>`}
+function skOn(){if(!document.getElementById('app').classList.contains('hd'))return null;      // hanya saat awal masuk
+ let el=document.getElementById('skl');if(!el){document.body.insertAdjacentHTML('beforeend',skHtml());el=document.getElementById('skl')}
+ el.classList.remove('out');return el}
+function skOff(el){el=el||document.getElementById('skl');if(!el||!el.isConnected)return;
+ if(RM()){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),320)}
+const _load=sbLoad;
+sbLoad=async function(){const el=skOn(),f=setTimeout(()=>skOff(el),20000);lastKey=null;try{return await _load.apply(this,arguments)}finally{clearTimeout(f);skOff(el)}};
+/* sesi tersimpan: tampilkan skeleton sejak awal agar tidak ada kedipan halaman login */
+try{if(localStorage.getItem('sb-ydverzcofnydgozmtcaf-auth-token')){skOn();
+ SB.auth.getSession().then(({data})=>{if(!data.session)skOff()},()=>skOff());setTimeout(()=>skOff(),12000)}}catch(e){}
+})();
 applyTheme();
 </script>
 </body>
