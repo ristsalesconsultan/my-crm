@@ -332,7 +332,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor
 const NAV=[['dash','home','Dashboard'],['leads','users','Leads'],['prof','user','Profil Customer'],['pipe','kan','Pipeline'],['cal','cal','Kalender'],['stat','chart','Statistik'],['fu','clock','Follow-up'],['help','help','Bantuan'],['set','gear','Pengaturan']];
 let S={rows:[],all:[],cols:[],st:null,fil:'Semua',q:'',pg:1,per:100,sort:null,dir:1,sel:new Set(),name:'',theme:'auto',f:{},pop:null,ev:[],lang:'id',pq:'',cs:null},P='dash',mode='in';
 try{const d=JSON.parse(localStorage.getItem('mycrm_v1')||'null');if(d)Object.assign(S,d,{sel:new Set(),fil:'Semua',q:'',pg:1,f:{},pop:null})}catch(e){}
-const save=()=>{try{localStorage.setItem('mycrm_v1',JSON.stringify({rows:S.rows,all:S.all,cols:S.cols,st:S.st,per:S.per,name:S.name,theme:S.theme,ev:S.ev,lang:S.lang}))}catch(e){toast('Penyimpanan browser penuh, perubahan tidak tersimpan')}window.sbSync&&window.sbSync()};
+const save=()=>{try{logDiff()}catch(e){console.error(e)}try{localStorage.setItem('mycrm_v1',JSON.stringify({rows:S.rows,all:S.all,cols:S.cols,st:S.st,per:S.per,name:S.name,theme:S.theme,ev:S.ev,lang:S.lang,log:S.log}))}catch(e){toast('Penyimpanan browser penuh, perubahan tidak tersimpan')}window.sbSync&&window.sbSync()};
 let tt;function toast(m){const t=$('#ts');t.textContent=m;t.classList.remove('hd');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hd'),2600)}
 function modal(h){const o=$('#ov');o.innerHTML=`<div class="md">${h}</div>`;o.classList.remove('hd')}
 const closeM=()=>$('#ov').classList.add('hd');
@@ -548,7 +548,7 @@ function detail(id,pre){const r=id==null?{}:S.rows.find(x=>x._id===id);if(!r)ret
   if(bad){er.textContent=bad;er.classList.remove('hd');return}
   const o=id==null?{_id:Math.max(0,...S.rows.map(x=>x._id))+1,tanggal:today()}:r;
   ['nama','telepon','email','model','sumber','status','bisnis','lokasi',...ex].forEach(k=>{if(has(k))o[k]=gv(k)});if(has('tipe'))o.tipe=(($('#ov [name=tp]:checked')||{}).value)||'';
-  o._fu=$('#dfu').value;o._ftm=$('#dft').value;o._note=$('#dnt').value.trim();if(id==null)S.rows.unshift(o);save();closeM();toast('Customer disimpan');render()};
+  const ofu=o._fu;o._fu=$('#dfu').value;o._ftm=$('#dft').value;o._note=$('#dnt').value.trim();if(o._fu&&o._fu!==ofu)o._fd=0;if(id==null)S.rows.unshift(o);save();closeM();toast('Customer disimpan');render()};
  if(id!=null){$('#dp').onclick=()=>{closeM();A.pfo({dataset:{v:id}})};$('#dd').onclick=()=>ask('Hapus lead ini secara permanen?',()=>{S.rows=S.rows.filter(x=>x._id!==id);save();toast('Lead dihapus');render()},'Hapus')}
  if(okw)$('#dw').onclick=()=>window.open('https://wa.me/'+ph,'_blank');if(oke)$('#de').onclick=()=>{location.href='mailto:'+r.email}}
 /* csv */
@@ -696,7 +696,7 @@ function pfHtml(r,d){const LB={new:'Baru',contacted:'Dihubungi',qualified:'Quali
  const nm=String(r.nama||'?').trim(),ini=esc(nm.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()),inter=d.sim.length+d.td.length+d.wa.length;
  const sc=[['Nama',r.nama,20],['Telepon',r.telepon,20],['Email',r.email,15],['Model diminati',r.model,15],['Sumber',r.sumber,10],['Follow-up',r._fu,20]],tot=sc.reduce((s,x)=>s+(x[1]?x[2]:0),0);
  const work=[...d.td.map(x=>[`Test drive · ${x.vehicle_model||''} ${x.vehicle_variant||''}`,`${fdt(x.preferred_date)} ${x.preferred_time||''}`,x.status]),...d.sim.map(x=>[`Simulasi kredit · ${x.vehicle_model||''} ${x.vehicle_variant||''}`,`${rpf(x.estimated_installment)}/bln · DP ${x.dp_percent}% · ${x.tenor_months} bln`,x.status])];
- const act=[...d.nt.map(x=>[String(x.note).slice(0,90),'Catatan',x.created_at]),...d.wa.map(x=>['Klik WhatsApp · '+(x.interaction_type||''),x.vehicle_model||'',x.clicked_at||x.created_at]),...d.sim.map(x=>['Simulasi kredit',x.vehicle_model||'',x.created_at]),...d.td.map(x=>['Booking test drive',x.vehicle_model||'',x.created_at])].sort((a,b)=>String(b[2]).localeCompare(String(a[2])));
+ const act=[...logFor(r).map(e=>[logText(e),'My CRM',e.t]),...d.nt.map(x=>[String(x.note).slice(0,90),'Catatan',x.created_at]),...d.wa.map(x=>['Klik WhatsApp · '+(x.interaction_type||''),x.vehicle_model||'',x.clicked_at||x.created_at]),...d.sim.map(x=>['Simulasi kredit',x.vehicle_model||'',x.created_at]),...d.td.map(x=>['Booking test drive',x.vehicle_model||'',x.created_at])].sort((a,b)=>String(b[2]).localeCompare(String(a[2])));
  const row=(a,b,c)=>`<div class="dr" style="cursor:default"><span>${esc(a)}<small>${esc(b)}</small></span>${c?`<span class="pill">${esc(c)}</span>`:''}</div>`;
  const arow=x=>`<div class="dr" style="cursor:default"><span>${esc(x[0])}<small>${esc(x[1])}</small></span><span class="lgd">${fdt(x[2])}</span></div>`,emp=ld?'<p class="lgd">Memuat…</p>':'<p class="lgd">Belum ada data.</p>';
  let body;
@@ -878,6 +878,106 @@ sbLoad=async function(){const el=skOn(),f=setTimeout(()=>skOff(el),20000);lastKe
 try{if(localStorage.getItem('sb-ydverzcofnydgozmtcaf-auth-token')){skOn();
  SB.auth.getSession().then(({data})=>{if(!data.session)skOff()},()=>skOff());setTimeout(()=>skOff(),12000)}}catch(e){}
 })();
+/* ===== Log aktivitas + panel aktivitas/follow-up di Dashboard (tambahan) =====
+   Perubahan lead (status, follow-up, catatan, tambah/hapus) dicatat otomatis oleh logDiff() setiap save().
+   Log disimpan di localStorage (S.log). Aktivitas website dibaca dari Supabase (whatsapp_clicks, test_drive_bookings, credit_simulations). */
+const LGMAX=800,LBX={new:'Baru',contacted:'Dihubungi',qualified:'Qualified',won:'Won',lost:'Lost',spam:'Spam'},INACT=['won','lost','spam'];
+const GC={st:'#3b9be6',fu:'#34b37a',nt:'#f08c3c',web:'#9b5de5',ot:'#7b8591'};
+const isEn=()=>S.lang==='en',T=(id,e)=>isEn()?e:id;
+const MNX=()=>isEn()?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const lgD=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayDiff=(a,b)=>{if(!a||!b)return null;const x=Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);return isNaN(x)?null:x};
+const fdm=s=>{if(!s)return'';const p=String(s).split('-');return p.length<3?s:(+p[2])+' '+MNX()[+p[1]-1]};
+const lgSt=r=>S.st?String(r[S.st]||''):'';
+const lgSnapRow=r=>({n:String(r[nameC()]||r.nama||''),p:sbPh(r.telepon),s:lgSt(r),fu:r._fu||'',ft:r._ftm||'',fd:r._fd?1:0,nt:r._note||'',sid:r._sid||null,c:r.tanggal||''});
+let SNAP=null,_ix=null,AF='all',AN=12;
+function logSnap(){SNAP=new Map(S.rows.map(r=>[r._id,lgSnapRow(r)]));_ix=null}
+function logAdd(e){S.log=S.log||[];e.t=new Date().toISOString();S.log.push(e);if(S.log.length>LGMAX)S.log.splice(0,S.log.length-LGMAX)}
+function logDiff(){
+ if(!SNAP){logSnap();return}
+ const cur=new Map(S.rows.map(r=>[r._id,r])),added=[],gone=[];
+ cur.forEach((r,id)=>{if(!SNAP.has(id))added.push(lgSnapRow(r))});
+ SNAP.forEach((o,id)=>{if(!cur.has(id))gone.push(o)});
+ if(added.length>5||gone.length>5){logSnap();return}   // impor CSV / hapus massal bukan aktivitas satu lead
+ added.forEach(n=>logAdd({k:'add',n:n.n,p:n.p,sid:n.sid}));
+ gone.forEach(o=>logAdd({k:'del',n:o.n,p:o.p,sid:o.sid}));
+ cur.forEach((r,id)=>{const o=SNAP.get(id);if(!o)return;const n=lgSnapRow(r),B={n:n.n,p:n.p,sid:n.sid||o.sid};
+  if(n.s!==o.s)logAdd({k:'st',...B,a:o.s,b:n.s});
+  if(n.fu!==o.fu||n.ft!==o.ft){n.fu?logAdd({k:'fu_set',...B,a:o.fu,b:n.fu}):logAdd({k:'fu_clear',...B})}
+  else if(n.fd!==o.fd){if(n.fd){const d=dayDiff(n.c,today());logAdd({k:'fu_done',...B,...(d!=null&&d>=0?{d}:{})})}else logAdd({k:'fu_undo',...B})}
+  if(n.nt!==o.nt&&n.nt)logAdd({k:'note',...B,x:n.nt.slice(0,100)})});
+ logSnap()}
+function ix(){if(_ix)return _ix;const s=new Map(),p=new Map();S.rows.forEach(r=>{if(r._sid)s.set(r._sid,r);const ph=sbPh(r.telepon);if(ph)p.set(ph,r)});return _ix={s,p}}
+const rowOf=e=>(e.sid&&ix().s.get(e.sid))||(e.p&&ix().p.get(e.p))||null;
+const logFor=r=>(S.log||[]).filter(e=>(e.sid&&e.sid===r._sid)||(e.p&&e.p===sbPh(r.telepon)));
+const lgG=k=>k==='st'?'st':String(k).startsWith('fu')?'fu':k==='note'?'nt':(k==='wa'||k==='td'||k==='sim')?'web':'ot';
+function logText(e){const st=v=>LBX[v]||v||'-',m=e.m?' · '+e.m:'';switch(e.k){
+ case'add':return T('Lead baru ditambahkan','New lead added');
+ case'del':return T('Lead dihapus','Lead deleted');
+ case'st':return 'Status '+st(e.a)+' → '+st(e.b);
+ case'fu_done':return T('Follow-up selesai','Follow-up completed')+(e.d==null?'':' · '+(e.d===0?T('di hari lead masuk','same day as intake'):isEn()?e.d+' days after intake':e.d+' hari setelah masuk'));
+ case'fu_undo':return T('Follow-up dibuka kembali','Follow-up reopened');
+ case'fu_set':return T('Follow-up dijadwalkan ','Follow-up scheduled ')+fdm(e.b)+(e.a?T(' (sebelumnya ',' (was ')+fdm(e.a)+')':'');
+ case'fu_clear':return T('Jadwal follow-up dihapus','Follow-up schedule removed');
+ case'note':return T('Catatan: ','Note: ')+(e.x||'');
+ case'wa':return T('Klik WhatsApp','WhatsApp click')+m;
+ case'td':return T('Booking test drive','Test drive booking')+m;
+ case'sim':return T('Simulasi kredit','Credit simulation')+m;
+ default:return e.k}}
+function rel(iso){const s=(Date.now()-new Date(iso))/1000;if(isNaN(s))return'';if(s<60)return T('baru saja','just now');if(s<3600)return Math.floor(s/60)+T(' mnt lalu',' min ago');if(s<86400)return Math.floor(s/3600)+T(' jam lalu',' h ago');
+ const d=dayDiff(lgD(iso),today());if(d===1)return T('kemarin','yesterday');if(d!=null&&d<30)return d+T(' hari lalu',' days ago');return new Date(iso).toLocaleDateString(isEn()?'en-GB':'id-ID',{day:'numeric',month:'short',year:'numeric'})}
+const agoD=d=>d==null?'-':d<=0?T('hari ini','today'):d+T(' hari lalu',' days ago');
+/* aktivitas website (Supabase), diambil sekali per 60 detik */
+let WA={t:0,items:[],busy:false};
+async function webLoad(){if(WA.busy||Date.now()-WA.t<60000||!sbReady)return;WA.busy=true;
+ try{const q=(tb,col)=>SB.from(tb).select('*').order(col,{ascending:false}).limit(30),R=await Promise.all([q('whatsapp_clicks','clicked_at'),q('test_drive_bookings','created_at'),q('credit_simulations','created_at')]),it=[];
+  const add=(res,k)=>(res.data||[]).forEach(x=>{if(x.customer_id)it.push({k,sid:x.customer_id,t:x.clicked_at||x.created_at,m:[x.vehicle_model,x.vehicle_variant].filter(Boolean).join(' ')})});
+  add(R[0],'wa');add(R[1],'td');add(R[2],'sim');WA.items=it;WA.t=Date.now()}catch(e){WA.t=Date.now()}
+ WA.busy=false;if(P==='dash')actPaint()}
+function feedItems(){const o=[];(S.log||[]).forEach(e=>o.push({t:e.t,g:lgG(e.k),n:e.n,e,row:rowOf(e)}));
+ WA.items.forEach(w=>{const r=ix().s.get(w.sid);if(r)o.push({t:w.t,g:'web',n:String(r[nameC()]||r.nama||''),e:w,row:r})});
+ return o.sort((a,b)=>new Date(b.t)-new Date(a.t))}
+function feedInner(){const F=[['all',T('Semua','All')],['st','Status'],['fu','Follow-up'],['nt',T('Catatan','Notes')],['web','Website']];
+ let it=feedItems();if(AF!=='all')it=it.filter(i=>i.g===AF);const tot=it.length;it=it.slice(0,AN);
+ return `<div class="dhd"><h3>${T('Aktivitas terbaru','Recent activity')}</h3><span class="ptb">${F.map(([k,l])=>`<button class="${AF===k?'on':''}" data-a="aff" data-v="${k}">${l}</button>`).join('')}</span></div>`
+ +(it.length?it.map(i=>`<div class="dr af" ${i.row?`data-a="open" data-v="${i.row._id}"`:'style="cursor:default"'}><i class="afd" style="background:${GC[i.g]}"></i><span class="afx"><b>${esc(i.n||'?')}</b> ${esc(logText(i.e))}<small>${esc(rel(i.t))}</small></span></div>`).join('')
+  :`<p class="lgd" style="margin:0">${T('Belum ada aktivitas. Ubah status, jadwalkan follow-up, atau tambah catatan pada sebuah lead, maka tercatat di sini.','No activity yet. Change a status, schedule a follow-up or add a note on a lead and it will show up here.')}</p>`)
+ +(tot>AN?`<button class="bt g" data-a="afm" style="margin-top:8px">${T('Tampilkan lebih banyak','Show more')}</button>`:'')
+ +`<p class="lgd" style="margin:10px 0 0">${T('Perubahan di My CRM dicatat sejak fitur ini aktif dan tersimpan di browser ini. Aktivitas website diambil dari Supabase.','My CRM changes are logged since this feature went live and stored in this browser. Website activity comes from Supabase.')}</p>`}
+function actPaint(){const el=$('#acf');if(el)el.innerHTML=feedInner()}
+function actStats(){const td=today(),cnt=new Map(),lastDone=new Map(),lastAny=new Map(),first=new Map(),cut=lgD(Date.now()-6*864e5);let d7=0;
+ (S.log||[]).forEach(e=>{if(e.k==='del')return;const r=rowOf(e);if(!r)return;const id=r._id,day=lgD(e.t);if(day>(lastAny.get(id)||''))lastAny.set(id,day);
+  if(e.k==='fu_done'){cnt.set(id,(cnt.get(id)||0)+1);if(day>(lastDone.get(id)||''))lastDone.set(id,day);if(e.d!=null&&(!first.has(id)||e.d<first.get(id)))first.set(id,e.d);if(day>=cut)d7++}
+  else if(e.k==='fu_undo'){cnt.set(id,Math.max(0,(cnt.get(id)||0)-1));if(day>=cut)d7=Math.max(0,d7-1)}});
+ let tot=0,od=0,stale=0;const list=[];
+ S.rows.forEach(r=>{const id=r._id,c=Math.max(cnt.get(id)||0,r._fd?1:0),stt=lgSt(r).toLowerCase(),act=!INACT.includes(stt);tot+=c;
+  const pend=r._fu&&!r._fd,over=pend&&r._fu<td,upc=pend&&r._fu>=td;if(over)od++;
+  const touch=[r.tanggal||'',lastAny.get(id)||''].sort().pop(),idle=touch?dayDiff(touch,td):null;
+  if(act&&!upc&&idle!=null&&idle>7)stale++;
+  if(act)list.push({r,n:c,over,idle,last:lastDone.get(id)||'',p:over?0:c===0?1:2,k:over?r._fu:c===0?(r.tanggal||'9'):(touch||'9')})});
+ list.sort((a,b)=>a.p-b.p||String(a.k).localeCompare(String(b.k)));
+ const fv=[...first.values()];return{tot,d7,od,stale,avg:fv.length?fv.reduce((a,b)=>a+b,0)/fv.length:null,list:list.slice(0,8)}}
+function actBlock(){const s=actStats(),td=today(),nf=n=>n.toLocaleString(isEn()?'en-US':'id-ID',{maximumFractionDigits:1});
+ const K=[[T('Follow-up selesai','Follow-ups done'),nf(s.tot),T('total semua lead','all leads, total'),'fu'],
+  [T('Selesai 7 hari terakhir','Done in last 7 days'),nf(s.d7),T('tercatat sejak fitur aktif','logged since tracking began'),''],
+  [T('Terlambat','Overdue'),nf(s.od),T('jadwal sudah lewat','scheduled date passed'),'fu'],
+  [T('Tanpa aktivitas >7 hari','No activity >7 days'),nf(s.stale),T('lead aktif yang mengendap','active leads going cold'),''],
+  [T('Rata-rata ke follow-up pertama','Avg. to first follow-up'),s.avg==null?'—':nf(s.avg)+T(' hari',' days'),T('sejak lead masuk','after lead intake'),'']];
+ const rows=s.list.map(x=>{const r=x.r,nm=String(r[nameC()]||r.nama||''),dm=dayDiff(r.tanggal,td),st=lgSt(r),
+  last=x.last?`${agoD(dayDiff(x.last,td))}<small>${esc(T('hari ke-','day ')+dayDiff(r.tanggal,x.last)+T(' sejak masuk',' after intake'))}</small>`:x.n?`<span class="lgd">${T('Sudah, tanggal tidak tercatat','Done, date not recorded')}</span>`:`<b style="font-weight:500">${T('Belum pernah','Never')}</b>`,
+  nx=r._fu&&!r._fd?`${esc(fdm(r._fu))} ${esc(r._ftm||'')}${x.over?`<small>${T('Terlambat ','Overdue ')}${dayDiff(r._fu,td)}${T(' hari',' d')}</small>`:''}`:'–';
+  return `<tr data-a="open" data-v="${r._id}" style="cursor:pointer"><td><span class="av2">${esc(nm.trim()[0]?.toUpperCase()||'?')}</span><span class="nm">${esc(nm)}<small>${esc(LBX[st]||st)}</small></span></td><td>${dm==null?'-':dm<=0?T('Hari ini','Today'):dm+T(' hari lalu',' days ago')}</td><td>${last}</td><td><b>${x.n}</b></td><td>${nx}</td></tr>`}).join('');
+ return `<div class="ak">${K.map(([l,v,sub,go])=>go?`<button data-a="go" data-v="${go}"><span>${l}</span><b>${v}</b><small>${sub}</small></button>`:`<div><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('')}</div>
+ <div class="dg"><div class="dc"><div class="dhd"><h3>${T('Perlu di-follow-up','Needs follow-up')}</h3><span class="lgd">${T('Terlambat dulu, lalu yang belum pernah di-follow-up, lalu yang paling lama sepi','Overdue first, then never contacted, then quietest')}</span></div>
+ ${rows?`<div class="tw"><table class="lt"><thead><tr><th>Lead</th><th>${T('Masuk','Intake')}</th><th>${T('Follow-up terakhir','Last follow-up')}</th><th>Total</th><th>${T('Berikutnya','Next')}</th></tr></thead><tbody>${rows}</tbody></table></div><button class="bt g" data-a="go" data-v="fu" style="margin-top:6px">${T('Buka halaman Follow-up','Open Follow-up page')}</button>`:`<p class="lgd" style="margin:0">${T('Semua lead aktif sudah tertangani.','All active leads are handled.')}</p>`}</div>
+ <div class="dc acf" id="acf">${feedInner()}</div></div>`}
+document.head.insertAdjacentHTML('beforeend','<style>.ak{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.ak>button,.ak>div{background:var(--sf);border:0;border-radius:24px;padding:16px 18px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.05);color:var(--tx);font:inherit}.ak>button{cursor:pointer}.ak span{display:block;font-size:11.5px;color:var(--mu)}.ak b{display:block;font-size:24px;font-weight:600;margin:4px 0 2px}.ak small{font-size:11px;color:var(--mu)}.af{justify-content:flex-start;gap:10px;align-items:flex-start}.afd{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}.afx{flex:1;min-width:0;font-size:13px;line-height:1.4}.afx small{display:block;color:var(--mu);font-size:11px}.acf .ptb{flex-wrap:wrap}.lt td small{display:block;color:var(--mu);font-size:11px}@media(max-width:1100px){.ak{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.ak{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>');
+Object.assign(A,{aff:t=>{AF=t.dataset.v;AN=12;actPaint()},afm:()=>{AN+=20;actPaint()}});
+const _dash0=dash;
+dash=function(){_dash0();if(!S.rows.length)return;try{const g=$('#pg .dsh>.dg');if(g)g.insertAdjacentHTML('afterend',actBlock())}catch(e){console.error(e)}webLoad()};
+const _load2=sbLoad;
+sbLoad=async function(){try{return await _load2.apply(this,arguments)}finally{logSnap();WA.t=0}};
+logSnap();
 applyTheme();
 </script>
 </body>
